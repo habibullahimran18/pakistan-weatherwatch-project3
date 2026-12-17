@@ -1,0 +1,25 @@
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments & build artifacts
+.venv/
+venv/
+ENV/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Experiment & database artifacts
+mlruns/
+mlflow.db
+*.db
+*.sqlite3
+
+# Local environment files
+.env
+.env.*
+!.env.example
