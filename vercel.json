@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/predict.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{node_modules/**,.next/**,.vercel/**,.git/**,__pycache__/**,**/__pycache__/**,src/**,public/**,data/**,db/**,prisma/**,tests/**,scripts/**,skills/**,upload/**,mini-services/**,project-3/**,project 3/**,Pakistan-WeatherWatch/**,reports/**,*.zip,*.log,*.md,*.tar}"
+    }
+  }
+}
