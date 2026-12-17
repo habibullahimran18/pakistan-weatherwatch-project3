@@ -1,0 +1,12 @@
+{
+    "test_mse":  4.1336,
+    "best_validation_mse":  4.9115,
+    "test_rmse":  2.0331,
+    "input_features":  15,
+    "project":  "Pakistan WeatherWatch",
+    "dataset_records":  3650,
+    "target":  "Next-day maximum temperature",
+    "model":  "PyTorch Neural Network",
+    "test_records":  730,
+    "test_mae":  1.5222
+}
