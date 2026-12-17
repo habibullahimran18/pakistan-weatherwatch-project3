@@ -1,12 +1,11 @@
-"""Pakistan WeatherWatch — Project 3 ML service (PyTorch + MLflow).
+"""Pakistan WeatherWatch — Project 3 ML service (PyTorch).
 
 Serves real predictions from the existing trained PyTorch neural network
-(models/weather_pytorch_model.pth + models/weather_preprocessor.joblib) and
-real MLflow tracking data from the project's mlflow.db. No FastAPI, no
-Random Forest, no fabricated values — every number comes from the actual
-Project 3 artifacts.
+(models/weather_pytorch_model.pth + models/weather_preprocessor.joblib)
+and degrades cleanly when MLflow tracking artifacts are absent in serverless
+deployments.
 
-Port: 8006 (fixed).
+Port: 8006 (fixed for local runs).
 """
 
 from __future__ import annotations
@@ -15,15 +14,12 @@ import json
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import pandas as pd
-
 import mlflow_runtime as mlr
 import runtime as rt
 
 PORT = 8006
 
 PREV_DAY_FIELDS = rt.PREVIOUS_DAY_COLUMNS  # exact 7 previous-day features
-CITY_RE = re.compile(r"^[A-Za-z ]{2,40}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 NUM_RE = re.compile(r"^-?\d+(\.\d+)?$")
 
@@ -68,8 +64,11 @@ class Handler(BaseHTTPRequestHandler):
                     "input_features": bundle["input_features"],
                 })
             except Exception as exc:
-                self._send({"status": "degraded", "model_loaded": False,
-                            "reason": str(exc)}, 503)
+                self._send({
+                    "status": "degraded",
+                    "model_loaded": False,
+                    "reason": str(exc),
+                }, 503)
             return
 
         if path == "/model-info":
@@ -152,8 +151,11 @@ class Handler(BaseHTTPRequestHandler):
                             exp["experiment_id"]
                         ),
                     })
-                self._send({"available": True, "store": store,
-                            "experiments": experiments})
+                self._send({
+                    "available": True,
+                    "store": store,
+                    "experiments": experiments,
+                })
             except Exception as exc:
                 self._error(f"MLflow data unavailable: {exc}", 503)
             return
@@ -203,7 +205,6 @@ class Handler(BaseHTTPRequestHandler):
             clean_prev = {
                 f: float(previous_day[f]) for f in PREV_DAY_FIELDS
             }
-            # sanity ranges — reject absurd values, keep genuine weather
             ranges = {
                 "temperature_max": (-30, 60),
                 "temperature_min": (-40, 50),
@@ -222,7 +223,6 @@ class Handler(BaseHTTPRequestHandler):
                     return
 
             predicted = rt.predict_record(city, date, clean_prev)
-            ts = pd.Timestamp(date)
             self._send({
                 "city": city,
                 "date": date,
@@ -237,6 +237,10 @@ class Handler(BaseHTTPRequestHandler):
             })
         except Exception as exc:
             self._error(f"Prediction failed: {exc}", 500)
+
+
+# Vercel Python BaseHTTPRequestHandler entrypoint alias
+handler = Handler
 
 
 def main():
