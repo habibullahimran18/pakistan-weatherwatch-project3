@@ -1,0 +1,2 @@
+[tool.vercel]
+entrypoint = "mini-services/p3-ml/index.py:Handler"
